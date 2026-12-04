@@ -7,6 +7,7 @@
 begin;
 
 drop policy if exists "placar: admin ou lider do evento ouve" on realtime.messages;
+drop policy if exists "placar: inscrito no evento ouve" on realtime.messages;
 
 drop table if exists
   public.app_exportacoes,
@@ -18,6 +19,8 @@ drop table if exists
 cascade;
 
 drop function if exists
+  public.app_eventos_inscrito(),
+  public.app_inscrito_no_evento(uuid),
   public.app_avisar_placar(),
   public.app_placar(uuid),
   public.app_meus_eventos(),

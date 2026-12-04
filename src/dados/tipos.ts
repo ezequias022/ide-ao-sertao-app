@@ -108,3 +108,13 @@ export interface ConversaoAdmin extends Conversao {
 }
 
 export type FormatoExportacao = 'xlsx' | 'csv' | 'texto';
+
+/** Evento em que o usuário está inscrito pelo site (sem ser líder): só vê o placar. */
+export interface EventoInscrito {
+  eventoId: string;
+  status: StatusEvento;
+  nome: string;
+  local: string | null;
+  dataInicio: string | null;
+  dataFim: string | null;
+}

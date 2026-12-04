@@ -50,4 +50,21 @@ describe('DemoRepositorio (mesmas regras do banco)', () => {
     const ev = (await repo.meusEventos()).find((e) => e.grupoId === 'g1');
     expect(ev?.liderAtual).toBe(false);
   });
+
+  it('inscrito vê o evento e o placar, mas não registra', async () => {
+    await repo.entrar('missionario@demo', 'demo');
+    expect(await repo.meusEventos()).toHaveLength(0);
+    const eventos = await repo.eventosComoInscrito();
+    expect(eventos.map((e) => e.nome)).toEqual(['Impacto Pilão Arcado']);
+    expect((await repo.placar('e1')).length).toBeGreaterThan(0);
+    expect(await repo.placar('e3')).toHaveLength(0); // não inscrito neste
+  });
+
+  it('quem não é admin, líder nem inscrito não vê placar', async () => {
+    await repo.entrar('lider@demo', 'demo');
+    await repo.sair();
+    await repo.entrar('missionario@demo', 'demo');
+    expect(await repo.placar('e3')).toHaveLength(0);
+  });
 });
+

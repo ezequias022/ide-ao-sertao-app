@@ -6,6 +6,7 @@ import {
   type Conversao,
   type ConversaoAdmin,
   type FormatoExportacao,
+  type EventoInscrito,
   type EventoSite,
   type Grupo,
   type LinhaPlacar,
@@ -43,6 +44,7 @@ export class DemoRepositorio implements Repositorio {
   private readonly contas: Record<string, Usuario & { admin: boolean }> = {
     'admin@demo': { id: 'u-admin', email: 'admin@demo', admin: true },
     'lider@demo': { id: 'u-lider', email: 'lider@demo', admin: false },
+    'missionario@demo': { id: 'u-miss', email: 'missionario@demo', admin: false },
   };
 
   private readonly site: Omit<EventoSite, 'appEventoId' | 'appStatus'>[] = [
@@ -64,6 +66,9 @@ export class DemoRepositorio implements Repositorio {
   ];
 
   private readonly historico = new Set(['g1:u-lider', 'g2:p-joao', 'g4:u-lider']);
+
+  // Inscrições do site (pendente ou aprovado): usuário -> eventos do site
+  private readonly inscricoes: Record<string, string[]> = { 'u-miss': ['s1'] };
 
   // Algumas conversões já registradas pelos outros grupos, para o placar não começar vazio.
   private conversoes: ConversaoAdmin[] = [
@@ -164,6 +169,19 @@ export class DemoRepositorio implements Repositorio {
       .sort((a, b) => (b.dataInicio ?? '').localeCompare(a.dataInicio ?? ''));
   }
 
+  async eventosComoInscrito(): Promise<EventoInscrito[]> {
+    await espera();
+    const eu = this.usuario?.id;
+    if (!eu) return [];
+    const sites = this.inscricoes[eu] ?? [];
+    return this.eventos
+      .filter((e) => sites.includes(e.eventoSiteId) && e.status !== 'planejado')
+      .map((e) => {
+        const s = this.site.find((x) => x.id === e.eventoSiteId)!;
+        return { eventoId: e.id, status: e.status, nome: s.nome, local: s.local, dataInicio: s.dataInicio, dataFim: s.dataFim };
+      });
+  }
+
   // ---------------- Conversões ----------------
 
   private podeRegistrar(c: Conversao): boolean {
@@ -223,6 +241,12 @@ export class DemoRepositorio implements Repositorio {
   async placar(eventoId: string): Promise<LinhaPlacar[]> {
     exigirConexao();
     await espera(200);
+    const eu = this.usuario?.id ?? '';
+    const ehAdmin = Boolean(this.usuario && this.contas[this.usuario.email]?.admin);
+    const lider = this.gruposDemo.some((g) => g.eventoId === eventoId && this.historico.has(`${g.id}:${eu}`));
+    const siteId = this.eventos.find((e) => e.id === eventoId)?.eventoSiteId ?? '';
+    const inscrito = (this.inscricoes[eu] ?? []).includes(siteId);
+    if (!ehAdmin && !lider && !inscrito) return [];
     return this.gruposDemo
       .filter((g) => g.eventoId === eventoId)
       .map((g) => ({

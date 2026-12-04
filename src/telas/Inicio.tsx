@@ -12,7 +12,7 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { calendarOutline, locationOutline, peopleOutline, personAddOutline, podiumOutline, timeOutline } from 'ionicons/icons';
-import { repositorio, type MeuEvento } from '../dados';
+import { repositorio, type EventoInscrito, type MeuEvento } from '../dados';
 import { useCarregar } from '../util/useCarregar';
 import { periodo } from '../util/formatar';
 import { Carregando, ErroCarregar, Vazio } from '../componentes/Estado';
@@ -74,22 +74,63 @@ function CartaoEvento({ ev, destaque }: { ev: MeuEvento; destaque?: boolean }) {
   );
 }
 
+/** Evento em que a pessoa só está inscrita (não é líder): mostra o placar. */
+function CartaoInscrito({ ev }: { ev: EventoInscrito }) {
+  return (
+    <IonCard className="evento-cartao">
+      <IonCardContent>
+        <div className="evento-linha-topo">
+          <StatusBadge status={ev.status} />
+          <span className="evento-ex">Você está inscrito neste evento</span>
+        </div>
+        <h2 className="ias-titulo evento-nome">{ev.nome}</h2>
+        <div className="evento-info">
+          {ev.local && (
+            <span>
+              <IonIcon icon={locationOutline} /> {ev.local}
+            </span>
+          )}
+          {ev.dataInicio && (
+            <span>
+              <IonIcon icon={calendarOutline} /> {periodo(ev.dataInicio, ev.dataFim)}
+            </span>
+          )}
+        </div>
+        <IonButton expand="block" fill="outline" routerLink={`/placar/${ev.eventoId}`}>
+          <IonIcon icon={podiumOutline} slot="start" /> Ver placar
+        </IonButton>
+      </IonCardContent>
+    </IonCard>
+  );
+}
+
 export default function Inicio() {
   const { admin, usuario } = useSessao();
   const { dados, carregando, erro, doCacheDe, recarregar } = useCarregar(() => repositorio.meusEventos(), [], {
     cache: usuario ? `meusEventos.${usuario.id}` : null,
   });
 
+  // Eventos em que a pessoa está inscrita pelo site, sem ser líder: só placar.
+  const inscrito = useCarregar(() => repositorio.eventosComoInscrito(), [], {
+    cache: usuario ? `eventosInscrito.${usuario.id}` : null,
+  });
+  const comoInscrito = (inscrito.dados ?? []).filter((i) => !dados?.some((d) => d.eventoId === i.eventoId));
+  const recarregarTudo = () => Promise.all([recarregar(), inscrito.recarregar()]).then(() => undefined);
+
   // Com internet, já guarda o placar dos eventos ativos para ele abrir mesmo sem sinal depois.
   useEffect(() => {
     if (!dados || doCacheDe) return;
-    for (const ev of dados.filter((e) => e.status === 'ativo')) {
+    const ativosIds = [
+      ...dados.filter((e) => e.status === 'ativo').map((e) => e.eventoId),
+      ...(inscrito.dados ?? []).filter((e) => e.status === 'ativo').map((e) => e.eventoId),
+    ];
+    for (const ev of [...new Set(ativosIds)].map((eventoId) => ({ eventoId }))) {
       repositorio
         .placar(ev.eventoId)
         .then((p) => gravarCache(`placar.${ev.eventoId}`, p))
         .catch(() => undefined);
     }
-  }, [dados, doCacheDe]);
+  }, [dados, doCacheDe, inscrito.dados]);
 
   const ativos = dados?.filter((e) => e.status === 'ativo') ?? [];
   const proximos = dados?.filter((e) => e.status === 'planejado') ?? [];
@@ -104,7 +145,7 @@ export default function Inicio() {
         <BarraSync />
       </IonHeader>
       <IonContent>
-        <IonRefresher slot="fixed" onIonRefresh={(e) => void recarregar().finally(() => e.detail.complete())}>
+        <IonRefresher slot="fixed" onIonRefresh={(e) => void recarregarTudo().finally(() => e.detail.complete())}>
           <IonRefresherContent />
         </IonRefresher>
 
@@ -115,10 +156,10 @@ export default function Inicio() {
         )}
         {erro && !dados && <ErroCarregar mensagem={erro} tentar={() => void recarregar()} />}
 
-        {dados && dados.length === 0 && (
+        {dados && dados.length === 0 && comoInscrito.length === 0 && !inscrito.carregando && (
           <Vazio icone={calendarOutline} titulo="Nenhum evento ainda">
             <p>
-              Quando a liderança escalar você como líder de um grupo, o evento aparece aqui.
+              Quando você se inscrever num evento pelo site, ou for escalado como líder de um grupo, ele aparece aqui.
               {admin && ' Como admin, você monta os eventos na aba Admin.'}
             </p>
           </Vazio>
@@ -129,6 +170,14 @@ export default function Inicio() {
             <h3 className="ias-secao">Acontecendo agora</h3>
             {ativos.map((ev) => (
               <CartaoEvento key={`${ev.eventoId}-${ev.grupoId}`} ev={ev} destaque={ev.liderAtual} />
+            ))}
+          </>
+        )}
+        {comoInscrito.length > 0 && (
+          <>
+            <h3 className="ias-secao">Eventos em que você está inscrito</h3>
+            {comoInscrito.map((ev) => (
+              <CartaoInscrito key={`insc-${ev.eventoId}`} ev={ev} />
             ))}
           </>
         )}

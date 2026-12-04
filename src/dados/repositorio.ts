@@ -2,6 +2,7 @@ import type {
   Conversao,
   ConversaoAdmin,
   FormatoExportacao,
+  EventoInscrito,
   EventoSite,
   Grupo,
   LinhaPlacar,
@@ -26,6 +27,9 @@ export interface Repositorio {
 
   // Líder
   meusEventos(): Promise<MeuEvento[]>;
+
+  /** Eventos ativos ou encerrados em que o usuário está inscrito pelo site (pendente ou aprovado). */
+  eventosComoInscrito(): Promise<EventoInscrito[]>;
 
   /**
    * Envia uma conversão nova. Se o mesmo id já estiver no servidor

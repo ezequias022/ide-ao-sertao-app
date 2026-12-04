@@ -8,6 +8,7 @@ import {
   type Conversao,
   type ConversaoAdmin,
   type FormatoExportacao,
+  type EventoInscrito,
   type EventoSite,
   type Grupo,
   type LinhaPlacar,
@@ -166,6 +167,23 @@ export class SupabaseRepositorio implements Repositorio {
       grupoId: String(l.grupo_id),
       grupoNome: String(l.grupo_nome ?? ''),
       liderAtual: Boolean(l.lider_atual),
+    }));
+  }
+
+  async eventosComoInscrito(): Promise<EventoInscrito[]> {
+    const { data, error } = await this.db.rpc('app_eventos_inscrito');
+    if (error) {
+      // Banco ainda sem a migration 004: segue sem esses eventos, sem quebrar a tela.
+      if (error.code === 'PGRST202' || /app_eventos_inscrito/.test(error.message)) return [];
+      throw traduzirErro(error, 'carregar seus eventos');
+    }
+    return (data as Array<Record<string, unknown>>).map((l) => ({
+      eventoId: String(l.evento_id),
+      status: l.status as StatusEvento,
+      nome: String(l.nome ?? ''),
+      local: (l.local as string | null) ?? null,
+      dataInicio: (l.data_inicio as string | null) ?? null,
+      dataFim: (l.data_fim as string | null) ?? null,
     }));
   }
 

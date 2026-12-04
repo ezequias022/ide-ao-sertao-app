@@ -101,8 +101,8 @@ export default function Login() {
           <div className="ias-aviso login-demo">
             <IonIcon icon={informationCircleOutline} />
             <span>
-              <strong>Modo demonstração.</strong> Use <code>admin@demo</code> ou <code>lider@demo</code> com a
-              senha <code>demo</code>. Nada aqui vai para o banco de verdade.
+              <strong>Modo demonstração.</strong> Use <code>admin@demo</code>, <code>lider@demo</code> ou{' '}
+              <code>missionario@demo</code> com a senha <code>demo</code>. Nada aqui vai para o banco de verdade.
             </span>
           </div>
         )}

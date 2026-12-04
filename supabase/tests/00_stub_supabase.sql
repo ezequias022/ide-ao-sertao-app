@@ -74,10 +74,19 @@ create table public.perfis (
   is_admin boolean default false
 );
 
+-- Inscrições do site (colunas que o site usa).
+create table public.inscricoes (
+  id         uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references public.perfis (id),
+  evento_id  __TIPO_ID__ not null references public.eventos (id),
+  status     text not null default 'pendente',
+  created_at timestamptz default now()
+);
+
 -- Como no Supabase: o papel authenticated tem acesso às tabelas do
 -- public por padrão. As regras de acesso é que restringem.
 grant usage on schema public to anon, authenticated;
-grant select on public.eventos, public.perfis to anon, authenticated;
+grant select on public.eventos, public.perfis, public.inscricoes to anon, authenticated;
 
 -- Como no Supabase: tudo que for criado depois no public já nasce
 -- liberado para anon e authenticated. A migration precisa fechar isso.

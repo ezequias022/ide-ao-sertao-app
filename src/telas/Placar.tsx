@@ -14,7 +14,7 @@ import {
 } from '@ionic/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { cloudOfflineOutline, peopleOutline, radioOutline } from 'ionicons/icons';
-import { repositorio, type EventoSite, type MeuEvento } from '../dados';
+import { repositorio, type EventoInscrito, type EventoSite, type MeuEvento } from '../dados';
 import { useSessao } from '../sessao/SessaoContext';
 import { useFila } from '../fila/FilaContext';
 import { bancoLocal } from '../fila/bancoLocal';
@@ -73,7 +73,13 @@ export default function Placar() {
   const nomeEvento = useMemo(() => {
     const meus = lerCache<MeuEvento[]>(`meusEventos.${usuario?.id}`)?.valor ?? [];
     const site = lerCache<EventoSite[]>(`eventosSite.${usuario?.id}`)?.valor ?? [];
-    return meus.find((e) => e.eventoId === eventoId)?.nome ?? site.find((e) => e.appEventoId === eventoId)?.nome ?? '';
+    const insc = lerCache<EventoInscrito[]>(`eventosInscrito.${usuario?.id}`)?.valor ?? [];
+    return (
+      meus.find((e) => e.eventoId === eventoId)?.nome ??
+      insc.find((e) => e.eventoId === eventoId)?.nome ??
+      site.find((e) => e.appEventoId === eventoId)?.nome ??
+      ''
+    );
   }, [eventoId, usuario?.id]);
 
   const totalMeusPendentes = [...(meusPendentes?.values() ?? [])].reduce((a, b) => a + b, 0);

@@ -26,10 +26,12 @@ supabase/
     20261102000100_app_conversoes.sql      tabelas, funções e regras de acesso
     20261102000200_app_realtime_placar.sql aviso em tempo real do placar
     20261102000300_app_avisos_completos.sql aviso também ao corrigir e ao apagar
+    20261203000400_app_placar_inscritos.sql inscritos no evento (pendente/aprovado) veem o placar
   desfazer/
     desfazer_app_conversoes.sql            remove tudo do app, se precisar voltar atrás
+    desfazer_004_placar_inscritos.sql      volta o placar a ser só de admins e líderes (v0.4.1)
   tests/
-    rodar_testes.sh                        roda os 68 testes num PostgreSQL local
+    rodar_testes.sh                        roda os 85 testes num PostgreSQL local
 ```
 
 ## Como aplicar no Supabase
@@ -73,7 +75,7 @@ Rode `desfazer/desfazer_app_conversoes.sql` no SQL Editor. Ele apaga as tabelas 
 | Criar evento e grupos | Sim | Não | Não | Não |
 | Registrar conversão | Sim | No próprio grupo, com evento ativo | Não | Não |
 | Ver dados pessoais | Todos | Só os que registrou | Não | Não |
-| Ver placar | Sim | Dos seus eventos | Não | Não |
+| Ver placar | Sim | Dos seus eventos | Só se inscrito no evento (pendente ou aprovado) | Não |
 | Exportar | Sim | Não | Não | Não |
 | Apagar conversão | Sim | Não | Não | Não |
 
@@ -92,4 +94,4 @@ Detalhes que o banco garante sozinho, mesmo que alguém tente burlar o app:
 
 ## Testes
 
-`supabase/tests/rodar_testes.sh` cria um banco local que imita o Supabase, aplica as migrations e roda 68 testes com cinco contas (admin, três líderes e uma sem função). Ele roda tudo duas vezes: com o `id` dos eventos do site como `uuid` e como número, para funcionar com qualquer um dos dois.
+`supabase/tests/rodar_testes.sh` cria um banco local que imita o Supabase, aplica as migrations e roda 85 testes com cinco contas (admin, três líderes e uma sem função). Ele roda tudo duas vezes: com o `id` dos eventos do site como `uuid` e como número, para funcionar com qualquer um dos dois.
