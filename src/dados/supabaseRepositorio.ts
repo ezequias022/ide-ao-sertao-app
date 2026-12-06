@@ -425,4 +425,13 @@ export class SupabaseRepositorio implements Repositorio {
       adminApp: Boolean(l.is_admin_app),
     }));
   }
+
+  async definirSenha(usuarioId: string, senha: string): Promise<void> {
+    const { error } = await this.db.rpc('app_definir_senha', { p_usuario_id: usuarioId, p_senha: senha });
+    if (!error) return;
+    if (error.code === 'PGRST202' || /app_definir_senha/.test(error.message)) {
+      throw new ErroApp('Função ainda não instalada no banco: rode a migration 005 no Supabase.');
+    }
+    throw traduzirErro(error, 'definir a senha');
+  }
 }

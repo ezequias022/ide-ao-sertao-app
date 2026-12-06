@@ -64,3 +64,11 @@ describe('versão', () => {
     expect(ehMaisNova('0.3.9', '0.4.0')).toBe(false);
   });
 });
+
+import { sugerirSenha } from '../telas/admin/Pessoas';
+
+describe('senha sugerida', () => {
+  it('é fácil de ditar: Ide + 4 números', () => {
+    for (let i = 0; i < 20; i++) expect(sugerirSenha()).toMatch(/^Ide\d{4}$/);
+  });
+});

@@ -19,6 +19,7 @@ import {
   IonToolbar,
   useIonActionSheet,
   useIonAlert,
+  useIonRouter,
   useIonToast,
 } from '@ionic/react';
 import {
@@ -29,11 +30,13 @@ import {
   locationOutline,
   peopleOutline,
   listOutline,
+  personAddOutline,
   podiumOutline,
 } from 'ionicons/icons';
 import { repositorio, type Grupo, type Pessoa, type StatusEvento } from '../../dados';
 import { traduzirErro } from '../../dados/erros';
 import { useCarregar } from '../../util/useCarregar';
+import { gravarCache } from '../../util/cacheLocal';
 import { iniciais, periodo } from '../../util/formatar';
 import { Carregando, ErroCarregar, Vazio } from '../../componentes/Estado';
 import { EscolherLider } from './EscolherLider';
@@ -57,6 +60,7 @@ export default function EventoDetalhe() {
   const { id } = useParams<{ id: string }>();
   const [alerta] = useIonAlert();
   const [acoes] = useIonActionSheet();
+  const router = useIonRouter();
   const [toast] = useIonToast();
   const [grupoEscolhendo, setGrupoEscolhendo] = useState<Grupo | null>(null);
   const [salvandoStatus, setSalvandoStatus] = useState(false);
@@ -71,6 +75,8 @@ export default function EventoDetalhe() {
       repositorio.pessoas(),
     ]);
     const evento = eventos.find((e) => e.appEventoId === id) ?? null;
+    // Nomes do evento e dos grupos para a tela de registro (inclusive sem internet). Sem dados pessoais.
+    gravarCache(`grupos.${id}`, { evento: evento?.nome ?? '', grupos: grupos.map((g) => ({ id: g.id, nome: g.nome })) });
     return { evento, grupos, pessoas };
   }, [id]);
 
@@ -220,6 +226,48 @@ export default function EventoDetalhe() {
     });
   }
 
+  // ---------------- Admin registra no grupo de alguém ----------------
+
+  function registrarNoGrupo() {
+    const grupos = dados?.grupos ?? [];
+    if (grupos.length === 0) {
+      avisar('Crie um grupo antes de registrar.', 'danger');
+      return;
+    }
+    const escolher = () =>
+      void acoes({
+        header: 'Registrar em qual grupo?',
+        subHeader: 'A conversão conta para o grupo escolhido e fica registrada no seu nome.',
+        buttons: [
+          ...grupos.map((g) => {
+            const lider = g.liderId ? pessoaPorId.get(g.liderId)?.nome : undefined;
+            return {
+              text: lider ? `${g.nome} — ${lider}` : `${g.nome} (sem líder)`,
+              handler: () => router.push(`/registrar/${id}/${g.id}`),
+            };
+          }),
+          { text: 'Cancelar', role: 'cancel' },
+        ],
+      });
+
+    const status = dados?.evento?.appStatus;
+    if (status === 'ativo') {
+      escolher();
+      return;
+    }
+    void alerta({
+      header: status === 'encerrado' ? 'Evento encerrado' : 'Evento ainda não ativado',
+      message:
+        status === 'encerrado'
+          ? 'Os líderes não registram mais neste evento. Como admin, você pode lançar conversões que ficaram anotadas. Continuar?'
+          : 'Os líderes ainda não registram neste evento. Como admin, você pode lançar mesmo assim. Continuar?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Continuar', handler: () => escolher() },
+      ],
+    });
+  }
+
   function tirarLider(grupo: Grupo) {
     const nome = grupo.liderId ? pessoaPorId.get(grupo.liderId)?.nome : undefined;
     void alerta({
@@ -328,6 +376,9 @@ export default function EventoDetalhe() {
                 </IonSegmentButton>
               </IonSegment>
               {evento.appStatus && <p className="detalhe-dica">{DICA_STATUS[evento.appStatus]}</p>}
+              <IonButton expand="block" size="large" onClick={registrarNoGrupo} className="detalhe-registrar">
+                <IonIcon icon={personAddOutline} slot="start" /> Registrar conversão
+              </IonButton>
               <div className="detalhe-atalhos">
                 <IonButton expand="block" routerLink={`/admin/evento/${id}/conversoes`}>
                   <IonIcon icon={listOutline} slot="start" /> Conversões e exportar

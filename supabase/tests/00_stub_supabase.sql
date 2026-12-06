@@ -3,7 +3,9 @@
 -- NÃO rodar no Supabase de verdade: lá tudo isso já existe.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
+-- Como no Supabase: extensões ficam no schema "extensions".
+create schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then
@@ -16,7 +18,13 @@ end $$;
 
 -- auth: usuários e auth.uid() lido do JWT, como no Supabase.
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (
+  id                 uuid primary key,
+  email              text,
+  encrypted_password text,
+  email_confirmed_at timestamptz,
+  updated_at         timestamptz
+);
 
 create function auth.uid() returns uuid
 language sql stable as $$

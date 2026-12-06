@@ -71,4 +71,6 @@ export interface Repositorio {
   definirLider(grupoId: string, liderId: string | null): Promise<void>;
   removerGrupo(grupoId: string): Promise<void>;
   pessoas(): Promise<Pessoa[]>;
+  /** Admin define uma senha provisória para a pessoa entrar (não vale para outro admin). */
+  definirSenha(usuarioId: string, senha: string): Promise<void>;
 }

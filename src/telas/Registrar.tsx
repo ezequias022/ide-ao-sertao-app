@@ -28,9 +28,15 @@ export default function Registrar() {
   const form = useRef<FormConversaoRef>(null);
   const conteudo = useRef<HTMLIonContentElement>(null);
 
-  const evento = lerCache<MeuEvento[]>(`meusEventos.${usuario?.id}`)?.valor.find(
+  // Nome do evento e do grupo: do cache do líder, ou (admin) do cache da tela do evento.
+  const doLider = lerCache<MeuEvento[]>(`meusEventos.${usuario?.id}`)?.valor.find(
     (e) => e.eventoId === eventoId && e.grupoId === grupoId,
   );
+  const doAdmin = lerCache<{ evento: string; grupos: Array<{ id: string; nome: string }> }>(`grupos.${eventoId}`)?.valor;
+  const evento = doLider ?? {
+    nome: doAdmin?.evento || 'Evento',
+    grupoNome: doAdmin?.grupos.find((g) => g.id === grupoId)?.nome ?? '',
+  };
 
   // Quantas pessoas este líder já registrou neste evento (no aparelho).
   const total = useLiveQuery(async () => {

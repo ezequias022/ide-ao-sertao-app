@@ -26,6 +26,7 @@ import Placar from './telas/Placar';
 import AdminEventos from './telas/admin/AdminEventos';
 import EventoDetalhe from './telas/admin/EventoDetalhe';
 import Conversoes from './telas/admin/Conversoes';
+import Pessoas from './telas/admin/Pessoas';
 
 setupIonicReact({
   mode: 'md', // mesmo visual no Android e no iPhone
@@ -65,6 +66,7 @@ function Rotas() {
             path="/admin/evento/:id"
             render={() => (admin ? <EventoDetalhe /> : <Redirect to="/inicio" />)}
           />
+          <Route exact path="/admin/pessoas" render={() => (admin ? <Pessoas /> : <Redirect to="/inicio" />)} />
           <Route
             exact
             path="/admin/evento/:id/conversoes"

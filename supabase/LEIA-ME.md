@@ -27,11 +27,13 @@ supabase/
     20261102000200_app_realtime_placar.sql aviso em tempo real do placar
     20261102000300_app_avisos_completos.sql aviso também ao corrigir e ao apagar
     20261203000400_app_placar_inscritos.sql inscritos no evento (pendente/aprovado) veem o placar
+    20261205000500_app_admin_define_senha.sql admin define senha provisória (exceto de outro admin)
   desfazer/
     desfazer_app_conversoes.sql            remove tudo do app, se precisar voltar atrás
     desfazer_004_placar_inscritos.sql      volta o placar a ser só de admins e líderes (v0.4.1)
+    desfazer_005_admin_define_senha.sql    remove a senha provisória pelo admin (v0.5.0)
   tests/
-    rodar_testes.sh                        roda os 85 testes num PostgreSQL local
+    rodar_testes.sh                        roda os 104 testes num PostgreSQL local
 ```
 
 ## Como aplicar no Supabase
@@ -78,6 +80,8 @@ Rode `desfazer/desfazer_app_conversoes.sql` no SQL Editor. Ele apaga as tabelas 
 | Ver placar | Sim | Dos seus eventos | Só se inscrito no evento (pendente ou aprovado) | Não |
 | Exportar | Sim | Não | Não | Não |
 | Apagar conversão | Sim | Não | Não | Não |
+| Registrar em qualquer grupo | Sim (até em evento encerrado) | Não | Não | Não |
+| Definir senha provisória | Sim, menos de outro admin | Não | Não | Não |
 
 Detalhes que o banco garante sozinho, mesmo que alguém tente burlar o app:
 
@@ -94,4 +98,4 @@ Detalhes que o banco garante sozinho, mesmo que alguém tente burlar o app:
 
 ## Testes
 
-`supabase/tests/rodar_testes.sh` cria um banco local que imita o Supabase, aplica as migrations e roda 85 testes com cinco contas (admin, três líderes e uma sem função). Ele roda tudo duas vezes: com o `id` dos eventos do site como `uuid` e como número, para funcionar com qualquer um dos dois.
+`supabase/tests/rodar_testes.sh` cria um banco local que imita o Supabase, aplica as migrations e roda 104 testes com cinco contas (admin, três líderes e uma sem função). Ele roda tudo duas vezes: com o `id` dos eventos do site como `uuid` e como número, para funcionar com qualquer um dos dois.

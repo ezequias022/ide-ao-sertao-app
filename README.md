@@ -2,7 +2,7 @@
 
 App interno da **Missão Ide ao Sertão** para os líderes de grupo registrarem as conversões durante os impactos evangelísticos, mesmo sem internet, e para a liderança acompanhar tudo em tempo real e repassar as listas aos pastores locais.
 
-> Status: **v0.5** — inscritos no evento veem o placar; login, área do admin (impacto, grupos, escalação), registro de conversões offline com fila de envio, meus registros com correção, placar ao vivo, painel ao vivo do admin com exclusão e exportação (Excel, CSV e texto para WhatsApp), APK Android e versão web instalável para iPhone.
+> Status: **v0.6** — admin define senha provisória e registra em qualquer grupo; inscritos no evento veem o placar; login, área do admin (impacto, grupos, escalação), registro de conversões offline com fila de envio, meus registros com correção, placar ao vivo, painel ao vivo do admin com exclusão e exportação (Excel, CSV e texto para WhatsApp), APK Android e versão web instalável para iPhone.
 
 ## Instalar
 

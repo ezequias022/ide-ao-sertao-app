@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   IonButton,
+  IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
@@ -17,7 +18,7 @@ import {
   useIonRouter,
   useIonToast,
 } from '@ionic/react';
-import { addCircleOutline, calendarOutline, chevronForward, informationCircleOutline } from 'ionicons/icons';
+import { addCircleOutline, calendarOutline, chevronForward, informationCircleOutline, peopleOutline } from 'ionicons/icons';
 import { repositorio, type EventoSite } from '../../dados';
 import { traduzirErro } from '../../dados/erros';
 import { useCarregar } from '../../util/useCarregar';
@@ -69,6 +70,11 @@ export default function AdminEventos() {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Admin</IonTitle>
+          <IonButtons slot="end">
+            <IonButton routerLink="/admin/pessoas">
+              <IonIcon icon={peopleOutline} slot="start" /> Pessoas
+            </IonButton>
+          </IonButtons>
         </IonToolbar>
       </IonHeader>
       <IonContent>

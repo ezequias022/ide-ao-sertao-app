@@ -66,5 +66,31 @@ describe('DemoRepositorio (mesmas regras do banco)', () => {
     await repo.entrar('missionario@demo', 'demo');
     expect(await repo.placar('e3')).toHaveLength(0);
   });
+
+  it('admin define senha provisória, menos de outro admin', async () => {
+    await repo.entrar('admin@demo', 'demo');
+    await expect(repo.definirSenha('p-joao', 'Ide1234')).resolves.toBeUndefined();
+    await expect(repo.definirSenha('p-adm2', 'Ide1234')).rejects.toThrow(/outro admin/);
+    await expect(repo.definirSenha('p-joao', '123')).rejects.toThrow(/6 a 72/);
+    await expect(repo.definirSenha('u-admin', 'minha123')).resolves.toBeUndefined();
+  });
+
+  it('líder não define senha', async () => {
+    await repo.entrar('lider@demo', 'demo');
+    await expect(repo.definirSenha('p-joao', 'Ide1234')).rejects.toThrow(/admins/);
+  });
+
+  it('admin registra conversão em grupo de outro líder, até em evento encerrado', async () => {
+    await repo.entrar('admin@demo', 'demo');
+    const agora = new Date().toISOString();
+    const base = {
+      apelido: null, idade: null, whatsapp: null, endereco: 'Rua A', responsavelNome: null,
+      responsavelTelefone: null, consentimento: true, registradoEm: agora, atualizadoEm: agora,
+    };
+    await repo.enviarConversao({ ...base, id: crypto.randomUUID(), eventoId: 'e1', grupoId: 'g2', nome: 'Pelo Admin' });
+    await repo.enviarConversao({ ...base, id: crypto.randomUUID(), eventoId: 'e3', grupoId: 'g4', nome: 'Anotado no papel' });
+    const placar = await repo.placar('e1');
+    expect(placar.find((l) => l.grupoId === 'g2')?.total).toBe(5);
+  });
 });
 

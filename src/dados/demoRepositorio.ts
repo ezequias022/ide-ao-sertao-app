@@ -105,6 +105,7 @@ export class DemoRepositorio implements Repositorio {
     { id: 'p-joao', nome: 'João Batista', email: 'joao@exemplo.com', telefone: '87999990001', cidade: 'Juazeiro', adminApp: false },
     { id: 'p-maria', nome: 'Maria de Lourdes', email: 'maria@exemplo.com', telefone: '87999990002', cidade: 'Petrolina', adminApp: false },
     { id: 'p-pedro', nome: 'Pedro Henrique', email: 'pedro@exemplo.com', telefone: '87999990003', cidade: 'Remanso', adminApp: false },
+    { id: 'p-adm2', nome: 'Outro Admin', email: 'admin2@exemplo.com', telefone: null, cidade: 'Petrolina', adminApp: true },
     { id: 'p-ana', nome: 'Ana Clara', email: 'ana@exemplo.com', telefone: '87999990004', cidade: 'Petrolina', adminApp: false },
   ];
 
@@ -402,4 +403,17 @@ export class DemoRepositorio implements Repositorio {
     this.exigirAdmin();
     return [...this.pessoasDemo].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   }
+
+  async definirSenha(usuarioId: string, senha: string): Promise<void> {
+    exigirConexao();
+    await espera(400);
+    this.exigirAdmin();
+    const alvo = this.pessoasDemo.find((p) => p.id === usuarioId);
+    if (!alvo) throw new ErroApp('Conta não encontrada.');
+    if (alvo.adminApp && usuarioId !== this.usuario?.id) {
+      throw new ErroApp('Não é possível trocar a senha de outro admin.');
+    }
+    if (senha.length < 6 || senha.length > 72) throw new ErroApp('A senha precisa ter de 6 a 72 caracteres.');
+  }
 }
+

@@ -24,6 +24,9 @@ const POR_TEXTO: Array<[RegExp, string]> = [
   [/Acesso restrito aos admins/i, 'Esta área é só para os admins do app.'],
   [/violates foreign key constraint/i, 'Não dá para apagar: existem registros ligados a este item.'],
   [/Um grupo não pode mudar de evento/i, 'Um grupo não pode mudar de evento.'],
+  [/trocar a senha de outro admin/i, 'Não é possível trocar a senha de outro admin.'],
+  [/senha precisa ter de 6 a 72/i, 'A senha precisa ter de 6 a 72 caracteres.'],
+  [/Conta não encontrada/i, 'Conta não encontrada.'],
 ];
 
 /** Converte qualquer erro do Supabase/rede numa mensagem em português. */
